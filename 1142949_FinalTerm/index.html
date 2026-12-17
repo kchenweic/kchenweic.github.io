@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1142949_FinalTerm</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="cv"></canvas>
+
+  <!-- 上方資訊列 -->
+  <div id="hud" class="hide">
+    <header id="topbar">
+      <div class="brand"><span class="seal">祭</span><div><div class="gname">夏祭・花火決戰</div><div class="gsub">1142949 FinalTerm　九路圍棋</div></div></div>
+      <div class="side sb"><span class="dot b"></span>夏音（黑）<span class="cap">提 <b id="capB">0</b></span></div>
+      <div class="mid"><div id="turnInfo">準備中</div><canvas id="fuse" width="360" height="46"></canvas></div>
+      <div class="side sw"><span class="dot w"></span>燈真（白）<span class="cap">提 <b id="capW">0</b></span></div>
+      <div class="ctrls">
+        <label>棋盤 <select id="boardSel"><option value="makie">夏祭蒔繪盤</option><option value="water">金魚水鏡盤</option><option value="raden">夜櫻螺鈿盤</option><option value="kaya">榧木盤</option></select></label>
+        <label>特效 <select id="fxSel"><option value="2">極致</option><option value="1">標準</option><option value="0">省電</option></select></label>
+        <input id="vol" type="range" min="0" max="100" value="90" aria-label="音量">
+        <button id="btnSound" class="ic">🔊</button>
+        <button id="btnRestart" class="red">重新開始</button>
+        <button id="btnExit" class="purple">結束遊戲</button>
+      </div>
+    </header>
+    <div id="bubbleB" class="bubble bl"></div>
+    <div id="bubbleW" class="bubble br"></div>
+    <footer id="actionBar">
+      <button id="btnPass" class="keyAct pass" title="這一手不下（雙方都虛著就結束計點）"><b>虛著</b><small>PASS</small></button>
+      <button id="btnResign" class="keyAct resign" title="直接認輸，結束這一局"><b>認輸</b><small>RESIGN</small></button>
+      <span class="actSep"></span>
+      <label class="chk"><input type="checkbox" id="chkLib" checked> 顯示氣</label>
+      <button id="btnView">復位視角</button>
+      <button id="btnTop">俯視</button>
+      <button id="btnOrbit">環繞：擺動</button>
+      <label class="chk"><input type="checkbox" id="chkAutoBoard" checked> 自動換盤</label>
+      <button id="btnRules2">規則</button>
+      <button id="btnShow" class="red">奧義展示</button>
+      <span class="tip">左鍵落子／拖曳 360° 旋轉　右鍵平移　滾輪縮放</span>
+    </footer>
+    <div id="scorePanel" hidden>
+      <div>雙方虛著：請確認死子（點棋串可切換）</div>
+      <button id="btnConfirm" class="red">確認計分</button>
+      <button id="btnResume">繼續對局</button>
+    </div>
+  </div>
+
+  <!-- 標題 -->
+  <div id="title" class="overlay">
+    <div class="tbox">
+      <div class="tsmall">九 路 圍 棋　／　1142949 FinalTerm</div>
+      <h1>夏祭・花火決戰</h1>
+      <div class="tsub">最後一發花火，誰來點燃？</div>
+      <div class="tbtns">
+        <button data-mode="ai" class="red big">開始對局（挑戰燈真）</button>
+        <button data-mode="pvp" class="big">雙人對戰</button>
+        <button id="btnRules" class="big">規則說明</button>
+      </div>
+      <div class="tname">1142949　陳辰瑋</div>
+    </div>
+  </div>
+
+  <!-- 開場劇情對話框 -->
+  <div id="story" hidden>
+    <div class="sbox"><div id="stName"></div><div id="stText"></div><div class="snext">▼</div></div>
+  </div>
+
+  <!-- 規則 -->
+  <div id="rules" class="overlay modal" hidden>
+    <div class="mbox">
+      <h2>九路圍棋規則（台灣規則・應氏計點制）</h2>
+      <ul>
+        <li>夏音執<b>黑</b>先下，燈真執<b>白</b>後下，輪流下在線的交叉點上；也可以選擇「虛著」。</li>
+        <li><b>氣</b>：棋子上下左右的空點。一串棋子的氣被堵光就會被<b>提掉</b>——變成花火飛上天！</li>
+        <li><b>自殺</b>：只有<b>一顆子</b>下去就沒氣（又吃不到對方）＝禁著點，不能下；但<b>兩子以上整塊自殺</b>台灣規則允許，被拿走的子算對方提子。</li>
+        <li><b>打劫（禁止同形）</b>：不能讓棋盤回到以前出現過的樣子，要先去別處下一手。</li>
+        <li><b>終局</b>：雙方連續虛著 → 拿掉死子（有爭議可繼續對局）→ 計點。</li>
+        <li><b>計點</b>：自己的棋子＋圍住的空點，每個 1 點，全盤 81 點。<b>黑方貼 8 點</b>，同點時判黑勝 → <b>黑方 45 點以上勝</b>。</li>
+      </ul>
+      <button id="rulesOk" class="red">知道了</button>
+    </div>
+  </div>
+
+  <div id="dialog" class="overlay modal" hidden>
+    <div class="mbox small"><h2 id="dlgTitle"></h2><p id="dlgMsg"></p><button id="dlgYes" class="red">確定</button><button id="dlgNo">取消</button></div>
+  </div>
+  <div id="endBtns" hidden><button id="endRestart" class="red big">再戰一局</button><button id="endExit" class="purple big">結束遊戲</button></div>
+  <div id="bye" class="overlay" hidden><div class="tbox"><h1>祭典結束了</h1><div class="tsub">感謝遊玩《夏祭・花火決戰》　1142949 陳辰瑋</div></div></div>
+</div>
+<script src="engine.js"></script>
+<script src="strategy.js"></script>
+<script src="audio.js"></script>
+<script src="audio2.js"></script>
+<script src="stone3d.js"></script>
+<script src="core.js"></script>
+<script src="draw.js"></script>
+<script src="board2.js"></script>
+<script src="fx.js"></script>
+<script src="fx2.js"></script>
+<script src="ougi.js"></script>
+<script src="moves.js"></script>
+<script src="moves2.js"></script>
+<script src="moves3.js"></script>
+<script src="moves4.js"></script>
+<script src="game.js"></script>
+<script src="intro2.js"></script>
+</body>
+</html>
